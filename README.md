@@ -8,7 +8,7 @@ Von Jonas Hoffer. Ich baue [Sistenta](https://sistenta.de), einen KI-Assistenten
 
 ![KI Wrapped: fünf Folien aus einem Claude Wrapped](ki-wrapped/assets/vorschau.jpg)
 
-Dein Jahr mit Claude als Story im Stil von Spotify Wrapped, auf Deutsch. Kopier den Text im Kasten (Kopier-Symbol rechts oben) und füg ihn in **Claude Code** ein, also ins Terminal, in VS Code oder in den Code-Bereich von Claude Desktop:
+Dein Jahr mit Claude als Story im Stil von Spotify Wrapped, auf Deutsch. Die Idee und den Großteil des Codes hat [Nate Herk](https://github.com/nateherkai/claude-wrapped) gebaut, das hier ist meine überarbeitete deutsche Fassung. Kopier den Text im Kasten (Kopier-Symbol rechts oben) und füg ihn in **Claude Code** ein, also ins Terminal, in VS Code oder in den Code-Bereich von Claude Desktop:
 
 ```
 Hol dir https://github.com/jonas-hoffer/free-resources (git clone --depth 1 in einen temporären Ordner) und führe darin "node ki-wrapped/scripts/wrapped.mjs --brand claude" aus. Prüf vorher, ob in ~/.claude/settings.json "cleanupPeriodDays" auf mindestens 400 steht, und biete mir sonst an, es einzutragen. Liegt in meinem Downloads-Ordner ein Claude-Datenexport (data-*.zip), frag mich, ob er mit --chat dazu soll. Zeig mir am Ende die fertige Seite und erklär mir in drei Schritten, wie ich meine App-Chats per Export dazunehme, falls noch keiner dabei war.
