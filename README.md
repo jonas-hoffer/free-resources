@@ -8,7 +8,7 @@ Von Jonas Hoffer. Ich baue [Sistenta](https://sistenta.de), einen KI-Assistenten
 
 | | Was | Wofür |
 |---|---|---|
-| 1 | [Claude Wrapped auf Deutsch](claude-wrapped-de/) | Dein Jahr mit Claude als Story im Stil von Spotify Wrapped. Liest Claude Code, die Claude-App und ChatGPT (per Export). Überarbeitete Fassung von [Nate Herks claude-wrapped](https://github.com/nateherkai/claude-wrapped). |
+| 1 | [KI Wrapped: Claude Wrapped und ChatGPT Wrapped](ki-wrapped/) | Dein Jahr mit Claude oder ChatGPT als Story im Stil von Spotify Wrapped. Ein Prompt in Claude Code oder Codex, fertig. App-Chats per Export. Überarbeitete Fassung von [Nate Herks claude-wrapped](https://github.com/nateherkai/claude-wrapped). |
 | 2 | Creator-Wrapped | In Arbeit. |
 
 Jeder Ordner hat eine eigene Anleitung.

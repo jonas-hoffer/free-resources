@@ -21,16 +21,27 @@ const arg = (name, def) => { const i = argv.indexOf('--' + name); return i === -
 const YEAR = Number(arg('year', new Date().getFullYear()));
 const OPEN = !argv.includes('--no-open');
 const CHAT = (v => (v && v !== true ? String(v) : null))(arg('chat', null));
-const OUT_DIR = path.resolve(String(arg('out', path.join(os.homedir(), 'claude-wrapped'))));
+const OUT_DIR = path.resolve(String(arg('out', path.join(os.homedir(), 'ki-wrapped'))));
 // Deutsche Fassung: Standard ist Deutsch, --lang en schaltet auf das englische Original um.
 const LANG = String(arg('lang', 'de')).toLowerCase().startsWith('en') ? 'en' : 'de';
 const DE = LANG === 'de';
 const tr = (en, de) => (DE ? de : en);
 const CLAUDE_DIR = process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude');
+const CODEX_DIR = process.env.CODEX_HOME || path.join(os.homedir(), '.codex');
 const log = (...a) => process.stderr.write(a.join(' ') + '\n');
+// Marke: claude (Claude Code + claude.ai-Export) oder chatgpt (Codex + ChatGPT-Export).
+// Ohne Angabe: claude, ausser es gibt nur Codex-Sitzungen und keine von Claude Code.
+const BRAND = (() => {
+  const b = String(arg('brand', '')).toLowerCase();
+  if (/^(chatgpt|gpt|codex|openai)$/.test(b)) return 'chatgpt';
+  if (b === 'claude') return 'claude';
+  return !fs.existsSync(path.join(CLAUDE_DIR, 'projects')) && fs.existsSync(path.join(CODEX_DIR, 'sessions')) ? 'chatgpt' : 'claude';
+})();
+const GPT = BRAND === 'chatgpt';
+const AI = GPT ? 'ChatGPT' : 'Claude', CODE = GPT ? 'Codex' : 'Claude Code';
 
 // ---------- find transcripts ----------
-const projectsDir = path.join(CLAUDE_DIR, 'projects');
+const projectsDir = GPT ? path.join(CODEX_DIR, 'sessions') : path.join(CLAUDE_DIR, 'projects');
 if (!fs.existsSync(projectsDir) && !CHAT) {
   log(`No Claude Code history found at ${projectsDir}. Run some Claude Code sessions first, or pass --chat <your claude.ai export zip>.`);
   process.exit(2);
@@ -40,7 +51,7 @@ function walk(dir, out) {
   for (const e of ents) {
     const p = path.join(dir, e.name);
     if (e.isDirectory()) walk(p, out);
-    else if (e.name.endsWith('.jsonl')) {
+    else if (e.name.endsWith('.jsonl') && (!GPT || e.name.startsWith('rollout-'))) {
       try { const st = fs.statSync(p); if (new Date(st.mtimeMs).getFullYear() >= YEAR) out.push({ p, size: st.size }); } catch {}
     }
   }
@@ -52,15 +63,24 @@ for (const d of (fs.existsSync(projectsDir) ? fs.readdirSync(projectsDir, { with
   const files = walk(path.join(projectsDir, d.name), []);
   if (files.length) groups.push({ files, size: files.reduce((a, f) => a + f.size, 0) });
 }
+// Codex legt archivierte Sitzungen getrennt ab; die gehoeren zum Jahr dazu.
+if (GPT) { const arch = walk(path.join(CODEX_DIR, 'archived_sessions'), []); if (arch.length) groups.push({ files: arch, size: arch.reduce((a, f) => a + f.size, 0) }); }
 const totalFiles = groups.reduce((a, g) => a + g.files.length, 0);
 const totalBytes = groups.reduce((a, g) => a + g.size, 0);
-if (totalFiles) log(`Claude Wrapped ${YEAR}: reading ${totalFiles} session files (${(totalBytes / 1e9).toFixed(2)} GB) from ${projectsDir}`);
+if (totalFiles) log(`${AI} Wrapped ${YEAR}: reading ${totalFiles} session files (${(totalBytes / 1e9).toFixed(2)} GB) from ${projectsDir}`);
 const noHistory = () => {
   log(`\nNo Claude Code sessions from ${YEAR} were found on this computer, so there's nothing to wrap yet.`);
-  log(`Use Claude Code for a few days and run this again. Older years: add --year ${YEAR - 1}. Claude app user? Export your data from claude.ai (Settings > Privacy > Export data) and add --chat <the zip>.`);
+  log(`Use ${CODE} for a few days and run this again. Older years: add --year ${YEAR - 1}. ${GPT ? "ChatGPT user? Export your data (Settings > Data controls > Export data)" : "Claude app user? Export your data from claude.ai (Settings > Privacy > Export data)"} and add --chat <the zip>.`);
   process.exit(2);
 };
 if (!totalFiles && !CHAT) noHistory();
+
+// Codex kann Sitzungen anderer Werkzeuge importieren; deren Kennungen stehen in dieser Datei.
+let CODEX_IMPORTED = [];
+if (GPT) try {
+  const imp = JSON.parse(fs.readFileSync(path.join(CODEX_DIR, 'external_agent_session_imports.json'), 'utf8'));
+  CODEX_IMPORTED = (imp.records || []).map(r => r.imported_thread_id).filter(Boolean);
+} catch {}
 
 // ---------- scan in parallel (one project folder never splits across workers) ----------
 const nWorkers = Math.max(1, Math.min(8, (os.cpus()?.length || 2) - 1, groups.length));
@@ -72,7 +92,7 @@ const t0 = Date.now();
 let doneFiles = 0, lastPct = 0;
 const wall = new Uint8Array(367 * 1440);
 const parts = await Promise.all(buckets.filter(b => b.files.length).map(b => new Promise((resolve, reject) => {
-  const w = new Worker(path.join(HERE, 'scan-worker.mjs'), { workerData: { files: b.files, year: YEAR } });
+  const w = new Worker(path.join(HERE, GPT ? 'scan-codex.mjs' : 'scan-worker.mjs'), { workerData: { files: b.files, year: YEAR, skip: CODEX_IMPORTED } });
   w.on('message', m => {
     if (m.progress) {
       doneFiles++;
@@ -112,7 +132,7 @@ const pad = n => (n < 10 ? '0' + n : '' + n);
 const dayKey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const transcriptDays = new Set(Object.keys(A.days).filter(k => A.days[k].prompts || A.days[k].msgs));
 let extraDays = 0, extraPrompts = 0;
-try {
+if (!GPT) try {
   const lines = fs.readFileSync(path.join(CLAUDE_DIR, 'history.jsonl'), 'utf8').split('\n');
   for (const l of lines) {
     if (!l) continue;
@@ -129,7 +149,7 @@ try {
     if (!A.firstPrompt || d.getTime() < A.firstPrompt.ts) A.firstPrompt = { ts: d.getTime(), text: t.replace(/\s+/g, ' ').slice(0, 160), project: o.project ? path.basename(o.project) : null };
   }
 } catch {}
-try {
+if (!GPT) try {
   const sc = JSON.parse(fs.readFileSync(path.join(CLAUDE_DIR, 'stats-cache.json'), 'utf8'));
   for (const a of sc.dailyActivity || []) {
     if (!a.date?.startsWith(String(YEAR)) || transcriptDays.has(a.date)) continue;
@@ -175,6 +195,9 @@ if (!A.prompts) noHistory();
 // ---------- models & value ----------
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 function prettyModel(id) {
+  // OpenAI: gpt-6.2-sol -> GPT-6.2 Sol, gpt-5-codex -> GPT-5 Codex
+  const g = id.match(/^gpt-([\d.]+)(?:-(.+))?$/i);
+  if (g) return { family: 'gpt', ver: Number(g[1]) || 0, name: `GPT-${g[1]}${g[2] ? ' ' + g[2].split('-').map(cap).join(' ') : ''}` };
   const s = id.replace(/^claude-/, '').replace(/-\d{8}$/, '').replace(/\[.*\]$/, '');
   let m = s.match(/^(opus|sonnet|haiku|fable|mythos)-(\d+)(?:-(\d{1,2}))?(?:-|$)/);
   if (m) return { family: m[1], ver: Number(m[2] + '.' + (m[3] || 0)), name: `${cap(m[1])} ${m[2]}${m[3] ? '.' + m[3] : ''}` };
@@ -317,6 +340,9 @@ const ARCHETYPES_DE = {
   diplomat: ['Der Diplomat', 'Manieren, sogar bei Maschinen.', 'Du hast öfter bitte und danke gesagt als fast alle anderen. Wenn die KI übernimmt, stehst du auf der sicheren Liste.'],
 };
 if (DE) for (const a of ARCHETYPES) { const d = ARCHETYPES_DE[a.key]; if (d) [a.name, a.tagline, a.desc] = d; }
+// ChatGPT-Fassung: dieselben Typen, nur mit dem richtigen Namen im Text.
+const rebrand = s => (GPT ? String(s).replace(/Claude Code/g, 'Codex').replace(/Claude/g, 'ChatGPT') : s);
+if (GPT) for (const a of ARCHETYPES) { a.tagline = rebrand(a.tagline); a.desc = rebrand(a.desc); }
 const persona = ARCHETYPES.reduce((b, a) => (a.score > b.score ? a : b));
 const runnerUp = ARCHETYPES.filter(a => a !== persona).reduce((b, a) => (a.score > b.score ? a : b));
 const meanHour = A.hours.reduce((a, n, h) => a + n * h, 0) / hoursTotal;
@@ -366,7 +392,7 @@ const codeFirstDay = codeDayKeys[0] || null;
 const coverageGap = codeFirstDay ? Math.round((new Date(codeFirstDay) - new Date(yearStart)) / 864e5) : 0;
 
 const data = {
-  version: 1, lang: LANG, year: YEAR, name, generatedAt: new Date().toISOString(),
+  version: 1, brand: BRAND, lang: LANG, year: YEAR, name, generatedAt: new Date().toISOString(),
   coverage: { firstDay, lastDay: activeDayKeys.at(-1) || null, codeFirstDay, partial: coverageGap > 20, fromHistoryDays: extraDays, files: totalFiles, chat: !!chat },
   totals: {
     sessions: sessionsMain.length + (A.extraSessions || 0), prompts: A.prompts || 0, replies: A.assistantTurns || 0,
@@ -379,7 +405,8 @@ const data = {
     chats: chat?.conversations || 0, codeSessions: sessionsMain.filter(s => s.entry !== 'claude.ai' && s.entry !== 'chatgpt.com').length,
   },
   chat,
-  value: { usd: Math.round(usd), perActiveDay: Math.round(perDay * 100) / 100, topPct, benchmark: 'Anthropic: about $13 per developer per active day, under $30 for 90% of users' },
+  // Fuer OpenAI-Modelle fehlen verlaessliche Listenpreise je Modell: lieber keine Zahl als eine erfundene.
+  value: GPT ? null : { usd: Math.round(usd), perActiveDay: Math.round(perDay * 100) / 100, topPct, benchmark: 'Anthropic: about $13 per developer per active day, under $30 for 90% of users' },
   models: models.slice(0, 6),
   projects: projects.slice(0, 5).map(p => ({ name: p.name, hours: Math.round(p.minutes / 6) / 10, sessions: p.sessions, prompts: p.prompts })),
   skills: top(A.skills, 5), slash: top(A.slash, 5), tools: top(A.tools, 8),
@@ -410,12 +437,12 @@ let cleanup = null;
 try { cleanup = JSON.parse(fs.readFileSync(path.join(CLAUDE_DIR, 'settings.json'), 'utf8')).cleanupPeriodDays ?? null; } catch {}
 data.coverage.cleanupPeriodDays = cleanup;
 fs.mkdirSync(OUT_DIR, { recursive: true });
-const jsonPath = path.join(OUT_DIR, `claude-wrapped-${YEAR}.json`);
+const jsonPath = path.join(OUT_DIR, `${BRAND}-wrapped-${YEAR}.json`);
 fs.writeFileSync(jsonPath, JSON.stringify(data, null, 2));
 const tpl = fs.readFileSync(path.join(SKILL, 'assets', 'template.html'), 'utf8');
 // Deutsche Fassung: kein Fremdlogo mehr (das AIS-Logo ist eine Marke und nicht von der MIT-Lizenz gedeckt).
 const html = tpl.replace('/*__WRAPPED_DATA__*/null', JSON.stringify(data).replace(/</g, '\\u003c'));
-const htmlPath = path.join(OUT_DIR, `claude-wrapped-${YEAR}.html`);
+const htmlPath = path.join(OUT_DIR, `${BRAND}-wrapped-${YEAR}.html`);
 fs.writeFileSync(htmlPath, html);
 
 const t = data.totals;
@@ -428,8 +455,8 @@ if (chat) {
   log(tr(`${app}: ${nf(chat.conversations)} chats, ${nf(chat.messages)} messages, ${chat.artifacts} artifacts.`,
          `${app}: ${nf(chat.conversations)} Chats, ${nf(chat.messages)} Nachrichten, ${chat.artifacts} Artefakte.`));
 }
-if (data.coverage.partial) log(tr(`Note: your Claude Code history starts ${codeFirstDay}.`, `Hinweis: Dein Claude-Code-Verlauf beginnt erst am ${codeFirstDay}.`));
-if (!cleanup || cleanup < 366) log(tr(
+if (!GPT && data.coverage.partial) log(tr(`Note: your Claude Code history starts ${codeFirstDay}.`, `Hinweis: Dein Claude-Code-Verlauf beginnt erst am ${codeFirstDay}.`));
+if (!GPT && (!cleanup || cleanup < 366)) log(tr(
   `Heads-up: cleanupPeriodDays is ${cleanup ?? 'not set (default 30)'}. Claude Code deletes older sessions. Add "cleanupPeriodDays": 400 to ${path.join(CLAUDE_DIR, 'settings.json')} so next year's Wrapped covers the whole year.`,
   `Achtung: cleanupPeriodDays steht auf ${cleanup ?? 'nicht gesetzt (Standard 30 Tage)'}. Claude Code löscht ältere Sitzungen. Trag "cleanupPeriodDays": 400 in ${path.join(CLAUDE_DIR, 'settings.json')} ein, damit dein Wrapped nächstes Jahr das ganze Jahr zeigt.`));
 fs.writeFileSync(jsonPath, JSON.stringify(data, null, 2));
