@@ -69,7 +69,7 @@ const totalFiles = groups.reduce((a, g) => a + g.files.length, 0);
 const totalBytes = groups.reduce((a, g) => a + g.size, 0);
 if (totalFiles) log(`${AI} Wrapped ${YEAR}: reading ${totalFiles} session files (${(totalBytes / 1e9).toFixed(2)} GB) from ${projectsDir}`);
 const noHistory = () => {
-  log(`\nNo Claude Code sessions from ${YEAR} were found on this computer, so there's nothing to wrap yet.`);
+  log(`\nNo ${CODE} sessions from ${YEAR} were found on this computer, so there's nothing to wrap yet.`);
   log(`Use ${CODE} for a few days and run this again. Older years: add --year ${YEAR - 1}. ${GPT ? "ChatGPT user? Export your data (Settings > Data controls > Export data)" : "Claude app user? Export your data from claude.ai (Settings > Privacy > Export data)"} and add --chat <the zip>.`);
   process.exit(2);
 };
