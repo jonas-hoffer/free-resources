@@ -11,13 +11,13 @@ Klick rechts oben im Kasten auf das Kopier-Symbol und füg den Text ein.
 **Claude Wrapped**: in **Claude Code** einfügen (Terminal, VS Code oder der Code-Bereich von Claude Desktop):
 
 ```
-Hol dir https://github.com/jonas-hoffer/free-resources (git clone --depth 1 in einen temporären Ordner) und führe darin "node ki-wrapped/scripts/wrapped.mjs --brand claude" aus. Prüf vorher, ob in ~/.claude/settings.json "cleanupPeriodDays" auf mindestens 400 steht, und biete mir sonst an, es einzutragen. Liegt in meinem Downloads-Ordner ein Claude-Datenexport (data-*.zip), frag mich, ob er mit --chat dazu soll. Zeig mir am Ende die fertige Seite.
+Hol dir https://github.com/jonas-hoffer/free-resources (git clone --depth 1 in einen temporären Ordner) und führe darin "node ki-wrapped/scripts/wrapped.mjs --brand claude" aus. Prüf vorher, ob in ~/.claude/settings.json "cleanupPeriodDays" auf mindestens 400 steht, und biete mir sonst an, es einzutragen. Liegt in meinem Downloads-Ordner ein Claude-Datenexport (data-*.zip), frag mich, ob er mit --chat dazu soll. Zeig mir am Ende die fertige Seite und erklär mir in drei Schritten, wie ich meine App-Chats per Export dazunehme, falls noch keiner dabei war.
 ```
 
 **ChatGPT Wrapped**: in **Codex** einfügen (CLI, IDE-Erweiterung oder Codex-App):
 
 ```
-Hol dir https://github.com/jonas-hoffer/free-resources (git clone --depth 1 in einen temporären Ordner) und führe darin "node ki-wrapped/scripts/wrapped.mjs --brand chatgpt" aus. Liegt in meinem Downloads-Ordner ein ChatGPT-Datenexport (Zip mit conversations.json), frag mich, ob er mit --chat dazu soll. Zeig mir am Ende die fertige Seite.
+Hol dir https://github.com/jonas-hoffer/free-resources (git clone --depth 1 in einen temporären Ordner) und führe darin "node ki-wrapped/scripts/wrapped.mjs --brand chatgpt" aus. Liegt in meinem Downloads-Ordner ein ChatGPT-Datenexport (Zip mit conversations.json), frag mich, ob er mit --chat dazu soll. Zeig mir am Ende die fertige Seite und erklär mir in drei Schritten, wie ich meine App-Chats per Export dazunehme, falls noch keiner dabei war.
 ```
 
 Du brauchst nur [Node](https://nodejs.org) 18 oder neuer. Fehlt es, sagt dir Claude bzw. Codex Bescheid.
@@ -26,6 +26,11 @@ Du brauchst nur [Node](https://nodejs.org) 18 oder neuer. Fehlt es, sagt dir Cla
 
 ## Was in dieser Fassung neu ist
 
+- **Eigener Look.** Neue Farbwelt (Nachtblau, Gold, Koralle, Papier) und neue Schriften. Man sieht auf den ersten Blick, welche Fassung es ist.
+- **Dein Lieblings-Tippfehler.** Erkennt Buchstabendreher bei häufigen Wörtern („nciht“ statt „nicht“, „udn“ statt „und“) und zählt sie. Kommt auch auf die Karte zum Teilen.
+- **Dein Wortschatz.** Die Wörter, die du der KI am häufigsten schreibst, und dein längster Prompt in Buchseiten.
+- **In Arbeitstagen.** Wie viele 8-Stunden-Tage die KI für dich gearbeitet hat.
+- **Wochenrhythmus und Nachtschicht.** Deine Woche als Balken, Prompts nach 22 Uhr, dein spätester Prompt, der Wochenend-Anteil.
 - **ChatGPT Wrapped.** Liest den Codex-Verlauf (`~/.codex`) und den ChatGPT-Datenexport. Eigene Farbe, überall ChatGPT statt Claude. Sitzungen, die Codex aus Claude Code importiert hat, werden nicht doppelt gezählt.
 - **Deutsch, umschaltbar auf Englisch.** Alle Folien, die Karte, die zwölf Persönlichkeiten, Daten im Format „1. Dezember“, Zahlen mit Tausenderpunkt. Englisch mit `--lang en`.
 - **Deutsche Prompts werden erkannt.** Das Original zählt nur „please“ und „thanks“. Wer „bitte“ und „danke“ schreibt, kam dort auf fast null. Jetzt zählen auch bitte, danke, „Du hast völlig recht“, Fehler, Beitrag, Auswertung usw.

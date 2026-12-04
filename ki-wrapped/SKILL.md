@@ -47,6 +47,11 @@ Antworte dem Nutzer in seiner Sprache. Ohne andere Angabe ist die Seite deutsch;
 
 6. Claude-Fassung: Steht `coverage.partial` auf true, in einem Satz sagen, ab welchem Tag (`coverage.codeFirstDay`) die Claude-Code-Daten reichen und warum (siehe Schritt 2).
 
+7. **Für mehr Präzision: App-Chats anbieten.** Lief der Bau ohne `--chat`, erkläre zum Schluss in drei kurzen Schritten, wie die App-Chats dazukommen, und dass die Seite dann auch Chats, Nachrichten und den längsten Chat zeigt und die Zahlen über das ganze Jahr gehen:
+   - Claude: claude.ai oder Claude Desktop > Settings > Privacy > Export data. Download-Link kommt per Mail und gilt 24 Stunden. Zip in Downloads lassen.
+   - ChatGPT: Einstellungen > Datenkontrollen > Daten exportieren. Download-Link kommt per Mail. Zip in Downloads lassen.
+   - Dann denselben Prompt noch einmal einfügen; der Export wird im Downloads-Ordner gefunden, und vor der Nutzung wird gefragt.
+
 ## Inhalt der Story
 
 Titel, erster Prompt des Jahres, aktive Tage als zwölf Mini-Kalender mit längster Serie, Schätzquiz, Stunden, Prompts und Wörter, Top-Modell, Top-Projekte, Chat-App (nur mit Export), meistgenutzte Skills (Claude), Werkzeugkasten, Einsatz-Genres, Sprachen, die Uhr, der größte Tag, die Belege (bitte, danke, „Du hast völlig recht“, Abbrüche), die Persönlichkeit (12 Typen plus Vier-Buchstaben-Code) und die Karte zum Teilen. Nur Claude: API-Gegenwert und Top-Prozent-Schätzung (für OpenAI-Modelle gibt es keine verlässliche Vergleichsbasis, deshalb fallen diese Folien in der ChatGPT-Fassung weg).

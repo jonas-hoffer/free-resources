@@ -56,7 +56,7 @@ export function newAgg() {
     please: 0, thanks: 0, sorry: 0, swears: 0, pushback: 0, allCaps: 0, questions: 0, wow: 0,
     interrupts: 0, absolutelyRight: 0, greatQuestion: 0, claudeWords: 0, assistantTurns: 0,
     gitCommits: 0, gitPushes: 0, webSearches: 0, webFetches: 0, subagentsSpawned: 0, todoUpdates: 0,
-    linesWritten: 0, filesTouched: 0,
+    linesWritten: 0, filesTouched: 0, words: {}, typos: {},
     entrypoints: {}, versions: {},
     firstPrompt: null, longestPrompt: null,
   };
@@ -72,6 +72,31 @@ const RX = {
   wow: W(`wow|amazing|incredible|perfect|beautiful|love it|nailed it|awesome|insane|perfekt|mega|geil|krass|super|wunderbar|großartig|genial|sehr gut`, 'u'),
 };
 
+
+// Lieblingswoerter (Deutsche Fassung): Fuellwoerter und Technik-Rauschen zaehlen nicht.
+const STOP = new Set(`aber alle allem allen aller alles also auch auf aus bei beim bin bis bist dann damit dann darf das dass dein deine dem den denn der des dich die dies diese diesem diesen dieser dir doch dort durch eine einem einen einer eines etwas euch für gibt habe haben hast hat hatte hier ihr ihre ihm ihn immer ist jetzt kann kannst keine kein mach mache machen mal man mehr mein meine mich mir mit muss nach nicht noch nur oder ohne schon sehr sein seine sich sie sind soll sollen sollte über und uns unter viel vom von vor wann war waren warum was weil wenn wer werden wie wieder will wir wird wo zum zur zwei drei bitte danke okay ganz gerne geht also einfach
+about after again also because been before being both could does doing done each even from have here into just like make more most much need only other over please same should some such than that their them then there these they thing this those through very want were what when where which while will with would your yours thanks okay sure yeah
+https http www com html json file files folder code line lines true false null`.split(/\s+/).filter(Boolean));
+const WORD = /[\p{L}][\p{L}\-]{2,}/gu;
+// Haeufige Woerter, deren Buchstabendreher als Tippfehler zaehlen. Bewusst kurz gehalten: nur Woerter,
+// deren Anagramme praktisch nie selbst ein echtes Wort sind.
+const TYPO_TARGETS = `nicht und auch noch mache machen bitte danke einfach jetzt schon kannst nochmal eigentlich vielleicht natürlich wirklich sollen sollte
+  genau richtig gerade wichtig zuerst danach mittlerweile überall please thanks that with just what`.split(/\s+/).filter(Boolean);
+const sortLetters = w => [...w].sort().join('');
+const TYPO_MAP = new Map(TYPO_TARGETS.map(w => [sortLetters(w), w]));
+export function countWords(A, prompt) {
+  // Pfade, Adressen und Code-Schnipsel vorher entfernen, sonst gewinnen "users" und "documents".
+  const clean = prompt.replace(/`[^`]*`/g, ' ').replace(/\S*[\\/]\S*/g, ' ').replace(/\S+@\S+/g, ' ').toLowerCase();
+  const w = (A.words ||= {});
+  const ty = (A.typos ||= {});
+  for (const m of clean.matchAll(WORD)) {
+    const t = m[0].replace(/-+$/, '');
+    const target = TYPO_MAP.get(sortLetters(t));
+    if (target && target !== t) { const k = t + '>' + target; ty[k] = (ty[k] || 0) + 1; continue; }   // Buchstabendreher
+    if (t.length >= 4 && !STOP.has(t)) w[t] = (w[t] || 0) + 1;
+  }
+}
+
 // Counts one human prompt into the aggregate: words, the receipts, questions, and ALL CAPS.
 // Returns the prompt's word count.
 export function scorePrompt(A, prompt) {
@@ -86,6 +111,7 @@ export function scorePrompt(A, prompt) {
   if (RX.pushback.test(low)) A.pushback++;
   if (RX.wow.test(low)) A.wow++;
   if (prompt.includes('?')) A.questions++;
+  countWords(A, prompt);
   const letters = prompt.replace(/[^A-Za-z]/g, '');
   if (letters.length >= 12 && letters.replace(/[^A-Z]/g, '').length / letters.length > 0.75) A.allCaps++;
   return words;

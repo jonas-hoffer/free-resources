@@ -380,6 +380,24 @@ if (!name || name === true) {
   name = cap(String(name));
 }
 
+
+// ---------- Extras fuer die neuen Folien (Deutsche Fassung) ----------
+const nightPrompts = [22, 23, 0, 1, 2, 3].reduce((a, h) => a + (A.hours[h] || 0), 0);
+const lateHour = [3, 2, 1, 0, 23, 22].find(h => (A.hours[h] || 0) > 0) ?? null;   // spaeteste Stunde mit Prompt
+const weekendShare = ((A.weekdays[0] || 0) + (A.weekdays[6] || 0)) / Math.max(1, A.weekdays.reduce((a, b) => a + b, 0));
+const ownName = String(arg('name', '') === true ? '' : arg('name', '') || '').toLowerCase();
+const topWords = Object.entries(A.words || {}).filter(([w, n]) => n >= 3 && w !== ownName && w !== String(name || '').toLowerCase()).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([word, count]) => ({ word, count }));
+const extras = {
+  topWords,
+  typos: Object.entries(A.typos || {}).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, count]) => { const [typo, word] = k.split('>'); return { typo, word, count }; }),
+  typoTotal: Object.values(A.typos || {}).reduce((a, b) => a + b, 0),
+  longestPromptWords: A.longestPrompt?.words || 0,
+  longestPromptPages: Math.round(((A.longestPrompt?.words || 0) / 250) * 10) / 10,   // 250 Woerter je Buchseite
+  nightPrompts, nightShare: nightPrompts / Math.max(1, A.prompts), lateHour,
+  weekendShare, weekdays: A.weekdays,
+  workdays: Math.round((A.sessions.reduce((a, s) => a + s.activeMin, 0) / 60 / 8) * 10) / 10,   // KI-Arbeitszeit in 8-Stunden-Tagen
+};
+
 // ---------- assemble ----------
 const heat = {};
 for (const k of activeDayKeys) heat[k] = A.days[k].prompts || Math.max(1, Math.round((A.days[k].msgs || 0) / 4));
@@ -423,6 +441,7 @@ const data = {
   },
   firstPrompt: A.firstPrompt ? { date: dayKey(new Date(A.firstPrompt.ts)), text: A.firstPrompt.text, project: A.firstPrompt.project } : null,
   entrypoints: A.entrypoints || {},
+  extras,
   personality: { key: persona.key, name: persona.name, tagline: persona.tagline, desc: persona.desc, colors: persona.colors, runnerUp: runnerUp.name,
     code, legend: code.split('').map(c => ({ letter: c, word: codeLegend[c][0], line: codeLegend[c][1] })),
     traits: [
