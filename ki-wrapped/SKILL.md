@@ -39,6 +39,7 @@ Antworte dem Nutzer in seiner Sprache. Ohne andere Angabe ist die Seite deutsch;
    ```
 
    - Große Verläufe brauchen ein bis zwei Minuten. Wenn möglich im Hintergrund starten und Bescheid sagen.
+   - `--outro "Überschrift|Text"` fügt vor der Karte eine eigene Schlussfolie ein (nur auf Wunsch des Nutzers).
    - `--no-open` öffnet keinen Browser, `--out <Ordner>` ändert den Ablageort (Standard `~/ki-wrapped/`), `--year 2025` baut ein früheres Jahr.
    - Kein Verlauf gefunden: Export erklären. **claude.ai/Claude Desktop:** Settings > Privacy > Export data, Link kommt per Mail und gilt 24 Stunden. **ChatGPT:** Einstellungen > Datenkontrollen > Daten exportieren, Link kommt per Mail. Danach mit `--chat` erneut starten.
    - Kann der Export nicht gelesen werden, baut das Skript trotzdem aus dem lokalen Verlauf. Sag, was fehlschlug.
@@ -56,7 +57,7 @@ Antworte dem Nutzer in seiner Sprache. Ohne andere Angabe ist die Seite deutsch;
 
 ## Inhalt der Story
 
-Titel, erster Prompt des Jahres, aktive Tage als zwölf Mini-Kalender mit längster Serie, Schätzquiz, Stunden, Prompts und Wörter, Top-Modell, Top-Projekte, Chat-App (nur mit Export), meistgenutzte Skills (Claude), Werkzeugkasten, Einsatz-Genres, Sprachen, die Uhr, der größte Tag, die Belege (bitte, danke, „Du hast völlig recht“, Abbrüche), die Persönlichkeit (12 Typen plus Vier-Buchstaben-Code) und die Karte zum Teilen. Nur Claude: API-Gegenwert und Top-Prozent-Schätzung (für OpenAI-Modelle gibt es keine verlässliche Vergleichsbasis, deshalb fallen diese Folien in der ChatGPT-Fassung weg).
+Titel, erster Prompt des Jahres, aktive Tage als zwölf Mini-Kalender mit längster Serie, Schätzquiz, Stunden, Prompts und Wörter, Top-Modell, Top-Projekte, Chat-App (nur mit Export), meistgenutzte Skills (Claude), Werkzeugkasten, Einsatz-Genres, Creator-Jahr (Content-Themen je Prompt und was dabei herauskam, nur bei genug Content-Prompts), Sprachen, die Uhr, der größte Tag, die Belege (bitte, danke, „Du hast völlig recht“, Abbrüche), die Persönlichkeit (12 Typen plus Vier-Buchstaben-Code) und die Karte zum Teilen. Nur Claude: API-Gegenwert und Top-Prozent-Schätzung (für OpenAI-Modelle gibt es keine verlässliche Vergleichsbasis, deshalb fallen diese Folien in der ChatGPT-Fassung weg).
 
 Folien ohne Daten fallen weg. Steuerung: rechts tippen vor, links zurück, gedrückt halten pausiert. Pfeiltasten, Leertaste, `p` (Pause), `m` (stumm). URL-Zusätze: `?mute=1`, `?demo=1`, `?lang=en`, `?brand=chatgpt`.
 
@@ -80,4 +81,5 @@ Folien ohne Daten fallen weg. Steuerung: rechts tippen vor, links zurück, gedr�
 - Stunden sind Echtzeit, in der die KI arbeitete oder gefragt wurde; Pausen über 10 Minuten zählen nicht. Parallele Sitzungen zählen einmal.
 - Claude-Gegenwert: Anthropics Listenpreise je Modell auf die Claude-Code-Token. Nicht, was ein Abonnent bezahlt hat; die Folie sagt das.
 - Top-Prozent (nur Claude): Log-Normal-Anpassung an Anthropics veröffentlichte Claude-Code-Zahl (rund 13 $ je aktivem Tag im Schnitt, unter 30 $ für 90 % der Nutzer). Eine Schätzung, die Fußnote sagt das.
+- Creator-Themen: Stichwörter je Prompt, ein Prompt kann bei mehreren Themen zählen. Gezählt wird, worum es ging, nicht was entstand. Videos: eindeutige Zieldateien aus ffmpeg- und Render-Befehlen, ohne Test- und Zwischendateien, deshalb nur ungefähr.
 - Export- und Codex-Formate sind nicht offiziell dokumentiert. Liest ein echter Export als null Chats, `conversations.json` gegen `chat-export.mjs` prüfen.

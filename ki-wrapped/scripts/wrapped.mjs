@@ -2,7 +2,7 @@
 // Claude Wrapped: reads your local Claude Code history and builds a
 // Wrapped-style story page. Everything stays on this computer.
 //
-//   node wrapped.mjs [--year 2026] [--name Alex] [--chat <claude.ai export .zip or folder>] [--out <dir>] [--no-open]
+//   node wrapped.mjs [--year 2026] [--name Alex] [--outro "Titel|Text"] [--chat <claude.ai export .zip or folder>] [--out <dir>] [--no-open]
 //
 import fs from 'node:fs';
 import os from 'node:os';
@@ -398,6 +398,19 @@ const extras = {
   workdays: Math.round((A.sessions.reduce((a, s) => a + s.activeMin, 0) / 60 / 8) * 10) / 10,   // KI-Arbeitszeit in 8-Stunden-Tagen
 };
 
+// Creator-Jahr: Themen je Prompt plus das, was in Claude Code / Codex messbar herauskam.
+// Die Folien erscheinen nur, wenn genug Creator-Prompts da sind (sonst sehen Entwickler leere Folien).
+const creatorPrompts = A.creatorPrompts || 0;
+const creator = {
+  prompts: creatorPrompts, share: creatorPrompts / Math.max(1, A.prompts || 0),
+  topics: top(A.creator, 8).map(t => ({ key: t.name, count: t.count })),
+  contentWords: A.contentWords || 0, contentPages: Math.round((A.contentWords || 0) / 250),   // 250 Woerter je Buchseite
+  videos: Object.keys(A.videoNames || {}).length, browserActions: A.browserActions || 0,
+};
+creator.show = creatorPrompts >= 25 && creator.share >= 0.1;
+// Eigene Schlussfolie: --outro "Ueberschrift|Text" (optional, z. B. fuer einen Hinweis auf das eigene Angebot)
+const outro = (v => { if (!v || v === true) return null; const [title, ...rest] = String(v).split('|'); return { title: title.trim(), text: rest.join('|').trim() }; })(arg('outro', null));
+
 // ---------- assemble ----------
 const heat = {};
 for (const k of activeDayKeys) heat[k] = A.days[k].prompts || Math.max(1, Math.round((A.days[k].msgs || 0) / 4));
@@ -442,6 +455,7 @@ const data = {
   firstPrompt: A.firstPrompt ? { date: dayKey(new Date(A.firstPrompt.ts)), text: A.firstPrompt.text, project: A.firstPrompt.project } : null,
   entrypoints: A.entrypoints || {},
   extras,
+  creator, outro,
   personality: { key: persona.key, name: persona.name, tagline: persona.tagline, desc: persona.desc, colors: persona.colors, runnerUp: runnerUp.name,
     code, legend: code.split('').map(c => ({ letter: c, word: codeLegend[c][0], line: codeLegend[c][1] })),
     traits: [

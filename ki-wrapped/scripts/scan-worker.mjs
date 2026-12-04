@@ -34,6 +34,7 @@ const markMinutes = (from, to) => {
 };
 const seenMsgIds = new Set();
 const seenPrompts = new Set();
+const seenToolIds = new Set();
 const fileSet = new Set();
 
 const day = k => (A.days[k] ||= { prompts: 0, msgs: 0, minutes: 0, tokens: 0, sessions: 0 });
@@ -127,6 +128,14 @@ function processFile(file) {
   });
 }
 
+// Creator-Ergebnisse: Texte in Content-Ordnern, exportierte Videos, Klicks im Browser.
+const CONTENT_PATH = /[\\/](posts|blog|instagram|tiktok|youtube|reels?|skripte?|scripts?[\\/]video|captions?|newsletter|kommentare?|comments)[\\/]|linkedin[\\/]posts|kommentar_entwuerfe/i;
+const NOT_CONTENT = /readme|claude\.md|skill\.md|agents\.md|learnings|changelog|[\\/](context|plans|docs|memory|node_modules|\.claude)[\\/]/i;
+const FFMPEG_OUT = /\bffmpeg\b[^\n]*?\s"?([^\s"]+\.(?:mp4|mov|webm))"?\s*(?:$|[;&|\n)])/gi;
+const RENDER_OUT = /\brender\b[^\n]*?(?:-o|--output)\s+"?([^\s"]+\.(?:mp4|mov|webm))/gi;
+const NOT_VIDEO = /[$*%{]|tmp|temp|test|probe|_teil|segment|clip_?\d|scratch|frame|preview/i;
+const addVideo = n => { const b = path.basename(n).toLowerCase(); if (!NOT_VIDEO.test(n) && Object.keys(A.videoNames).length < 20000) A.videoNames[b] = 1; };
+
 const PREFIX = Buffer.from('{"type":"');
 
 function handleLine(line, S, isSub, touch) {
@@ -184,6 +193,14 @@ function handleLine(line, S, isSub, touch) {
       } else if (b.type === 'tool_use') {
         const name = b.name || 'unknown';
         const inp = b.input || {};
+        const newTool = !b.id || !seenToolIds.has(b.id); if (b.id) seenToolIds.add(b.id);
+        if (newTool && /^mcp__(claude-in-chrome|playwright|puppeteer|browser)/i.test(name) && !/tabs_context|list_connected|read_console|read_network/i.test(name)) A.browserActions++;
+        if (newTool && name === 'Bash' && typeof inp.command === 'string' && /ffmpeg|render/i.test(inp.command)) {
+          for (const m of inp.command.matchAll(FFMPEG_OUT)) addVideo(m[1]);
+          for (const m of inp.command.matchAll(RENDER_OUT)) addVideo(m[1]);
+        }
+        if (newTool && name === 'Write' && typeof inp.content === 'string' && typeof inp.file_path === 'string' &&
+            /\.(md|txt)$/i.test(inp.file_path) && CONTENT_PATH.test(inp.file_path) && !NOT_CONTENT.test(inp.file_path)) A.contentWords += wordCount(inp.content);
         if (name.startsWith('mcp__')) {
           const server = name.split('__')[1] || 'mcp';
           inc(A.mcp, server);

@@ -626,6 +626,43 @@ if ((D.useCases || []).length) {
     </div>` });
 }
 
+// 13b. Dein Creator-Jahr: worum es in deinen Prompts ging (Themen je Prompt, Mehrfachtreffer erlaubt)
+const CR = D.creator || null;
+if (CR && CR.show && (CR.topics || []).length) {
+  const CLAB = { posts: tr('Posts & captions', 'Posts & Captions'), video: tr('Video & editing', 'Video & Schnitt'), comments: tr('Comments & DMs', 'Kommentare & DMs'),
+    mails: tr('Emails & brand deals', 'Mails & Kooperationen'), ideas: tr('Ideas & planning', 'Ideen & Planung'), research: tr('Research', 'Recherche'),
+    scripts: tr('Scripts', 'Skripte & Sprechtexte'), hooks: tr('Hooks & headlines', 'Hooks & Überschriften') };
+  const tp = CR.topics.slice(0, 6), c1 = tp[0], cmax = c1.count;
+  add({ id: 'creator', theme: 'night', dur: 9500, energy: 3, html: () => `
+    ${shapes([{k:'flower',x:68,y:-8,w:40,c:'#F49AC1',o:.9,t:18},{k:'pill',x:-12,y:88,w:40,c:'#F2B33D',o:.7}])}
+    <div class="content">
+      <div class="kicker a" style="--d:.1s">${tr('Your creator year', 'Dein Creator-Jahr')}</div>
+      <div class="h2 a mt1" style="--d:.2s;max-width:70cqw">${tr(`${pct(CR.share)} of your prompts were about content.`, `${pct(CR.share)} deiner Prompts drehten sich um Content.`)}</div>
+      <div class="h3 a mt2" style="--d:.5s;opacity:.85">${tr(`Your favourite job for ${AI}:`, `Deine Lieblingsaufgabe für ${AI}:`)}</div>
+      <div class="h1 a" style="--d:.7s;color:#F49AC1;font-size:${bigSize(CLAB[c1.key] || c1.key, 13)}cqw">${esc(CLAB[c1.key] || c1.key)}</div>
+      <div class="spacer"></div>
+      <div class="rank">${tp.map((t, i) => `<div class="barrow a" style="--d:${1.2 + i*.12}s;grid-template-columns:50cqw 1fr 11cqw"><span class="lab">${esc(CLAB[t.key] || t.key)}</span><span class="track" style="background:rgba(255,255,255,.08)"><span class="fill" data-w="${Math.max(3, t.count / cmax * 100)}" style="background:${i ? '#F5EFE3' : '#F49AC1'}"></span></span><span class="val">${short(t.count)}</span></div>`).join('')}</div>
+      <div class="small a mt2" style="--d:2.2s;opacity:.7">${tr('Prompts per topic. One prompt can count for several.', 'Prompts je Thema. Ein Prompt kann bei mehreren zählen.')}</div>
+    </div>` });
+
+  // 13c. Was dabei herauskam (nur, was in Claude Code / Codex wirklich messbar ist)
+  const out = [
+    CR.contentWords >= 500 && { v: CR.contentWords, l: tr('words for posts, scripts and comments', 'Wörter für Posts, Skripte und Kommentare'), q: CR.contentPages >= 2 ? tr(`About ${fmt(CR.contentPages)} book pages.`, `Etwa ${fmt(CR.contentPages)} Buchseiten.`) : '' },
+    CR.videos >= 3 && { v: CR.videos, l: tr('videos exported, roughly', 'Videos exportiert, ungefähr'), q: tr('Cut, rendered, done.', 'Geschnitten, gerendert, fertig.'), approx: true },
+    CR.browserActions >= 50 && { v: CR.browserActions, l: tr('clicks and inputs in your browser', 'Klicks und Eingaben in deinem Browser'), q: tr('Uploads, forms, posts.', 'Uploads, Formulare, Beiträge.') },
+  ].filter(Boolean);
+  if (out.length) {
+    const oc = [['#F2B33D','#0E1020'],['#FF6B57','#0E1020'],['#7FE0C2','#0E1020']];
+    add({ id: 'creator-done', theme: 'ink', dur: 9000, energy: 3, html: () => `
+      ${shapes([{k:'squiggle',x:44,y:3,w:60,c:'#F49AC1',o:.6,t:15}])}
+      <div class="content">
+        <div class="kicker a" style="--d:.1s">${tr(`What ${AI} took off your plate`, `Was dir ${AI} abgenommen hat`)}</div>
+        <div class="h2 a mt1" style="--d:.2s">${tr('Not just talk. This came out of it.', 'Nicht nur geredet. Das kam dabei heraus.')}</div>
+        <div class="mt2" style="flex:1;display:flex;flex-direction:column;gap:3cqw;justify-content:center">${out.map((t, i) => `<div class="tile pop" style="--d:${.6 + i*.3}s;background:${oc[i][0]};color:${oc[i][1]};min-height:0"><b data-count="${t.v}" style="font-size:12cqw">0</b><span>${esc(t.l)}</span>${t.q ? `<em>${esc(t.q)}</em>` : ''}</div>`).join('')}</div>
+      </div>` });
+  }
+}
+
 // 14. Languages
 if ((D.langs || []).length) {
   const L = D.langs.slice(0, 6); const lc = ['#FF6B57','#3F5BFF','#0E1020','#F49AC1','#161A33','#F2B33D'];
@@ -780,6 +817,16 @@ if (!GPT && D.value?.topPct != null) {
 }
 
 // 22. Summary share card
+// Eigene Schlussfolie (--outro "Ueberschrift|Text"), z. B. ein Hinweis auf das eigene Angebot
+if (D.outro && D.outro.title) {
+  add({ id: 'outro', theme: 'cream', dur: 9000, energy: 2, html: () => `
+    ${shapes([{k:'circle',x:62,y:-10,w:56,c:'#3F5BFF',t:16},{k:'star',x:-8,y:78,w:30,c:'#FF6B57',r:60}])}
+    <div class="content" style="justify-content:center">
+      <div class="h1 a" style="--d:.2s;max-width:80cqw">${esc(D.outro.title)}</div>
+      ${D.outro.text ? `<div class="h3 a mt3" style="--d:1s;max-width:80cqw;opacity:.9">${esc(D.outro.text)}</div>` : ''}
+    </div>` });
+}
+
 add({ id: 'summary', theme: 'ink', dur: 0, energy: 1, html: () => `
   <div class="content">
     <div class="kicker a" style="--d:.1s;text-align:center">${tr(`Your ${YEAR} ${AI} Wrapped`, `Dein ${YEAR} ${AI} Wrapped`)}</div>

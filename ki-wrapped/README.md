@@ -33,6 +33,8 @@ Du brauchst nur [Node](https://nodejs.org) 18 oder neuer. Fehlt es, sagt dir Cla
 - **Dein Wortschatz.** Die Wörter, die du der KI am häufigsten schreibst, und dein längster Prompt in Buchseiten.
 - **In Arbeitstagen.** Wie viele 8-Stunden-Tage die KI für dich gearbeitet hat.
 - **Wochenrhythmus und Nachtschicht.** Deine Woche als Balken, Prompts nach 22 Uhr, dein spätester Prompt, der Wochenend-Anteil.
+- **Dein Creator-Jahr.** Für alle, die mit der KI Content machen: Worum ging es in deinen Prompts, also Posts, Video, Kommentare, Mails, Ideen, Recherche, Skripte und Hooks? Welche Aufgabe gibst du am häufigsten ab? Funktioniert auch mit den Chats aus der App. Wer Claude Code oder Codex nutzt, sieht zusätzlich, was dabei herauskam: Wörter für Posts und Skripte, exportierte Videos (ungefähr) und Klicks im Browser. Die Folien erscheinen nur, wenn mindestens 25 Prompts und ein Zehntel deiner Prompts von Content handeln.
+- **Eigene Schlussfolie.** `--outro "Überschrift|Text"` hängt vor der Karte eine eigene Folie an, etwa für einen Hinweis auf dein Angebot.
 - **ChatGPT Wrapped.** Liest den Codex-Verlauf (`~/.codex`) und den ChatGPT-Datenexport. Eigene Farbe, überall ChatGPT statt Claude. Sitzungen, die Codex aus Claude Code importiert hat, werden nicht doppelt gezählt.
 - **Deutsch, umschaltbar auf Englisch.** Alle Folien, die Karte, die zwölf Persönlichkeiten, Daten im Format „1. Dezember“, Zahlen mit Tausenderpunkt. Englisch mit `--lang en`.
 - **Deutsche Prompts werden erkannt.** Das Original zählt nur „please“ und „thanks“. Wer „bitte“ und „danke“ schreibt, kam dort auf fast null. Jetzt zählen auch bitte, danke, „Du hast völlig recht“, Fehler, Beitrag, Auswertung usw.

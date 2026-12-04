@@ -58,6 +58,8 @@ export function newAgg() {
     gitCommits: 0, gitPushes: 0, webSearches: 0, webFetches: 0, subagentsSpawned: 0, todoUpdates: 0,
     linesWritten: 0, filesTouched: 0, words: {}, typos: {},
     entrypoints: {}, versions: {},
+    creator: {}, creatorPrompts: 0,          // Creator-Themen je Prompt (Mehrfachtreffer erlaubt)
+    browserActions: 0, contentWords: 0, videoNames: {},   // nur Claude Code / Codex: was dabei herauskam
     firstPrompt: null, longestPrompt: null,
   };
 }
@@ -97,6 +99,31 @@ export function countWords(A, prompt) {
   }
 }
 
+// Creator-Themen: worum es in einem Prompt ging (nicht, was dabei herauskam). Bewusst eng gefasst,
+// damit Entwickler-Prompts nicht mitzaehlen: "Skript" allein ist oft Code und zaehlt nur mit Video-Bezug,
+// "Titel" allein ist zu allgemein und fehlt deshalb.
+const VIDEOISH = W(`videos?|reels?|shorts|youtube|tiktok|clips?|podcast${L}*`, 'u');
+export const CREATOR = [
+  ['posts', W(`posts?|captions?|beitr${L}*|linkedin|instagram|tiktok|karussell${L}*|carousel|newsletter${L}*|blog${L}*|tweets?`, 'u')],
+  ['video', W(`videos?|reels?|shorts|schnitt|schneid${L}*|cutt${L}*|untertitel${L}*|subtitles?|thumbnails?|vorschaubild${L}*|youtube`, 'u')],
+  ['comments', W(`kommentar${L}*|comments?|dms?|direktnachricht${L}*|community`, 'u')],
+  ['mails', W(`kooperation${L}*|sponsor${L}*|brand ?deals?|media ?kit|collab${L}*|partnerschaft${L}*|e-?mails?|mails?`, 'u')],
+  ['ideas', W(`ideen?|ideas?|brainstorm${L}*|redaktionsplan${L}*|content-?plan${L}*|posting-?plan${L}*|themenliste|content-?kalender|content calendar`, 'u')],
+  ['research', W(`recherch${L}*|research|quellen?|studien?|studie|trends?|wettbewerber${L}*|konkurrenz${L}*|competitors?`, 'u')],
+  ['scripts', W(`drehbuch${L}*|sprechtext${L}*|voice-?over|talking-?head|teleprompter|video-?skript${L}*|reel-?skript${L}*`, 'u')],
+  ['hooks', W(`hooks?|aufhänger|headlines?|überschrift${L}*|videotitel${L}*|clickbait`, 'u')],
+];
+const SKRIPT = W(`skripte?|skripts|scripts?`, 'u');
+
+export function scoreCreator(A, low) {
+  let hit = false;
+  const c = (A.creator ||= {});
+  for (const [key, re] of CREATOR) {
+    if (re.test(low) || (key === 'scripts' && SKRIPT.test(low) && VIDEOISH.test(low))) { c[key] = (c[key] || 0) + 1; hit = true; }
+  }
+  if (hit) A.creatorPrompts = (A.creatorPrompts || 0) + 1;
+}
+
 // Counts one human prompt into the aggregate: words, the receipts, questions, and ALL CAPS.
 // Returns the prompt's word count.
 export function scorePrompt(A, prompt) {
@@ -112,6 +139,7 @@ export function scorePrompt(A, prompt) {
   if (RX.wow.test(low)) A.wow++;
   if (prompt.includes('?')) A.questions++;
   countWords(A, prompt);
+  scoreCreator(A, low.slice(0, 4000));   // lange Einfuegungen (Transkripte, Logs) nicht voll werten
   const letters = prompt.replace(/[^A-Za-z]/g, '');
   if (letters.length >= 12 && letters.replace(/[^A-Z]/g, '').length / letters.length > 0.75) A.allCaps++;
   return words;
