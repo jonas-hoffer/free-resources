@@ -2,6 +2,8 @@
 
 Dein Jahr mit Claude oder ChatGPT, erzählt wie Spotify Wrapped. Aus dem Verlauf, der ohnehin auf deinem Rechner liegt, wird eine Story: deine Stunden, dein Top-Modell, dein größter Tag, wie oft du bitte und danke gesagt hast, und deine KI-Persönlichkeit. Mit eigener Musik und einer Karte zum Teilen am Ende.
 
+![Fünf Folien aus einem Claude Wrapped](assets/vorschau.jpg)
+
 **Ehrlich gesagt:** Das hier ist nicht von Grund auf von mir. Es ist eine überarbeitete Fassung von [claude-wrapped von Nate Herk](https://github.com/nateherkai/claude-wrapped) (MIT-Lizenz). Idee und Großteil des Codes stammen von ihm. Ich habe es für den deutschsprachigen Raum umgebaut, eine ChatGPT-Fassung ergänzt und ein paar Dinge verbessert. Inoffizielles Fanprojekt, keine Verbindung zu Anthropic, OpenAI oder Spotify.
 
 ## Schnellstart: Prompt kopieren, einfügen, fertig
