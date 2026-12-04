@@ -361,6 +361,9 @@ add({ id: 'cover', theme: GPT ? 'teal' : 'cream', dur: 0, energy: 0, html: () =>
     <div class="h1 a mt1" style="--d:.2s;font-size:${GPT ? 14 : 16}cqw">${tr(`Your ${YEAR}<br>${AI}<br>Wrapped`, `Dein ${YEAR}<br>${AI}<br>Wrapped`)}</div>
     <div class="kicker a mt1" style="--d:.3s;opacity:.6">${tr('German edition', 'Deutsche Fassung')}</div>
     <div class="body a mt2" style="--d:.45s;max-width:70cqw">${tr(`Every session, every prompt, and every late night with ${AI}, wrapped into one story.`, `Jede Sitzung, jeder Prompt und jede lange Nacht mit ${AI}, verpackt in eine Geschichte.`)}</div>
+    ${CH ? '' : `<div class="small a mt2" id="coverNote" style="--d:.6s;max-width:74cqw;padding:2.2cqw 3cqw;border-radius:3cqw;background:${P[GPT ? 'teal' : 'cream'].soft};opacity:.95">${GPT
+      ? tr('Heads-up: this only counts Codex on this computer. Your ChatGPT chats are not in it yet. The last slide shows how to add them.', 'Hinweis: Gezählt wird nur Codex auf diesem Computer. Deine ChatGPT-Chats fehlen noch. Wie du sie dazunimmst, steht auf der letzten Folie.')
+      : tr('Heads-up: this only counts Claude Code on this computer. Your chats in the Claude app are not in it yet. The last slide shows how to add them.', 'Hinweis: Gezählt wird nur Claude Code auf diesem Computer. Deine Chats in der Claude-App fehlen noch. Wie du sie dazunimmst, steht auf der letzten Folie.')}</div>`}
     <div class="spacer"></div>
     <div class="a" style="--d:.7s"><button class="start" id="startBtn"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>${tr("Let's go", "Los geht's")}</button></div>
     <div class="small a mt2" style="--d:.9s">${tr(`Sound on for the full experience. Made from your ${AI} history on this computer. Nothing leaves it.`, `Ton an für das volle Erlebnis. Erstellt aus deinem ${AI}-Verlauf auf diesem Computer. Nichts verlässt ihn.`)}</div>

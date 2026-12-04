@@ -52,6 +52,8 @@ Antworte dem Nutzer in seiner Sprache. Ohne andere Angabe ist die Seite deutsch;
    - ChatGPT: Einstellungen > Datenkontrollen > Daten exportieren. Download-Link kommt per Mail. Zip in Downloads lassen.
    - Dann denselben Prompt noch einmal einfügen; der Export wird im Downloads-Ordner gefunden, und vor der Nutzung wird gefragt.
 
+   Ohne Export zeigt auch das Cover einen kurzen Hinweis, dass die App-Chats fehlen. Mit Export verschwindet er von selbst.
+
 ## Inhalt der Story
 
 Titel, erster Prompt des Jahres, aktive Tage als zwölf Mini-Kalender mit längster Serie, Schätzquiz, Stunden, Prompts und Wörter, Top-Modell, Top-Projekte, Chat-App (nur mit Export), meistgenutzte Skills (Claude), Werkzeugkasten, Einsatz-Genres, Sprachen, die Uhr, der größte Tag, die Belege (bitte, danke, „Du hast völlig recht“, Abbrüche), die Persönlichkeit (12 Typen plus Vier-Buchstaben-Code) und die Karte zum Teilen. Nur Claude: API-Gegenwert und Top-Prozent-Schätzung (für OpenAI-Modelle gibt es keine verlässliche Vergleichsbasis, deshalb fallen diese Folien in der ChatGPT-Fassung weg).
